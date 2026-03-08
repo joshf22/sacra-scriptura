@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 
 type Filter = "all" | "protestant" | "catholic" | "orthodox";
 
@@ -18,6 +18,7 @@ type Book = {
   symbol: string;
   category: string;
   section: string;
+  shelf: 1 | 2;
   traditionalAuthor: string;
   dateWritten: string;
   placeWritten: string;
@@ -35,7 +36,7 @@ const books: Book[] = [
     protestant: true,
     catholic: true,
     orthodox: true,
-    height: "h-52",
+    height: "h-56",
     width: "w-16",
     spine: "bg-[linear-gradient(to_bottom,#5f4632,#4c3525,#3d291d)]",
     border: "border-[#2e1f15]",
@@ -44,6 +45,7 @@ const books: Book[] = [
     symbol: "✦",
     category: "Pentateuch",
     section: "Pentateuch",
+    shelf: 1,
     traditionalAuthor: "Moses",
     dateWritten: "Traditionally dated to the 15th–13th century BC",
     placeWritten: "Traditionally associated with Sinai / the wilderness",
@@ -61,7 +63,7 @@ const books: Book[] = [
     protestant: true,
     catholic: true,
     orthodox: true,
-    height: "h-48",
+    height: "h-52",
     width: "w-16",
     spine: "bg-[linear-gradient(to_bottom,#6b4d37,#553a27,#432d1f)]",
     border: "border-[#312115]",
@@ -70,6 +72,7 @@ const books: Book[] = [
     symbol: "✦",
     category: "Pentateuch",
     section: "Pentateuch",
+    shelf: 1,
     traditionalAuthor: "Moses",
     dateWritten: "Traditionally dated to the 15th–13th century BC",
     placeWritten: "Traditionally associated with Sinai / the wilderness",
@@ -87,8 +90,8 @@ const books: Book[] = [
     protestant: true,
     catholic: true,
     orthodox: true,
-    height: "h-56",
-    width: "w-18",
+    height: "h-60",
+    width: "w-[4.5rem]",
     spine: "bg-[linear-gradient(to_bottom,#5a4032,#473126,#39261d)]",
     border: "border-[#2d1e15]",
     text: "text-[#f1dfb7]",
@@ -96,6 +99,7 @@ const books: Book[] = [
     symbol: "❖",
     category: "Wisdom",
     section: "Wisdom",
+    shelf: 1,
     traditionalAuthor: "Primarily David, with other inspired contributors",
     dateWritten:
       "Collected across multiple centuries, traditionally rooted in the monarchy",
@@ -114,7 +118,7 @@ const books: Book[] = [
     protestant: true,
     catholic: true,
     orthodox: true,
-    height: "h-48",
+    height: "h-52",
     width: "w-16",
     spine: "bg-[linear-gradient(to_bottom,#603f33,#4d3026,#40261d)]",
     border: "border-[#2f1f16]",
@@ -123,6 +127,7 @@ const books: Book[] = [
     symbol: "✠",
     category: "Gospels",
     section: "Gospels",
+    shelf: 1,
     traditionalAuthor: "Matthew the Apostle",
     dateWritten: "Traditionally placed in the first century AD",
     placeWritten:
@@ -147,7 +152,7 @@ const books: Book[] = [
     protestant: false,
     catholic: true,
     orthodox: true,
-    height: "h-44",
+    height: "h-48",
     width: "w-16",
     spine: "bg-[linear-gradient(to_bottom,#7a5538,#65452d,#563822)]",
     border: "border-[#3a2818]",
@@ -156,6 +161,7 @@ const books: Book[] = [
     symbol: "◆",
     category: "Historical",
     section: "Historical",
+    shelf: 2,
     traditionalAuthor:
       "Traditionally associated with Tobit / Tobiah narrative tradition",
     dateWritten: "Traditionally ancient; exact date uncertain",
@@ -174,7 +180,7 @@ const books: Book[] = [
     protestant: false,
     catholic: true,
     orthodox: true,
-    height: "h-48",
+    height: "h-52",
     width: "w-16",
     spine: "bg-[linear-gradient(to_bottom,#845a3b,#6b4930,#593a25)]",
     border: "border-[#3b2818]",
@@ -183,6 +189,7 @@ const books: Book[] = [
     symbol: "◆",
     category: "Historical",
     section: "Historical",
+    shelf: 2,
     traditionalAuthor: "Traditional authorship uncertain",
     dateWritten: "Traditionally ancient; exact date uncertain",
     placeWritten: "Jewish setting under foreign oppression",
@@ -200,7 +207,7 @@ const books: Book[] = [
     protestant: false,
     catholic: false,
     orthodox: true,
-    height: "h-46",
+    height: "h-50",
     width: "w-16",
     spine: "bg-[linear-gradient(to_bottom,#6f4030,#5a3427,#4b2a20)]",
     border: "border-[#331d15]",
@@ -209,6 +216,7 @@ const books: Book[] = [
     symbol: "▲",
     category: "Historical",
     section: "Historical",
+    shelf: 2,
     traditionalAuthor: "Traditional authorship uncertain",
     dateWritten: "Ancient Jewish composition; exact date uncertain",
     placeWritten: "Associated with Hellenistic Jewish context, likely Egypt",
@@ -276,45 +284,76 @@ function groupBooksBySection(items: Book[]) {
     "Apocalypse",
   ];
 
-  const groups = order
+  return order
     .map((section) => ({
       section,
       books: items.filter((book) => book.section === section),
     }))
     .filter((group) => group.books.length > 0);
+}
 
-  return groups;
+function OrnamentedSpine({
+  book,
+  onClick,
+  dimmed,
+}: {
+  book: Book;
+  onClick: () => void;
+  dimmed?: boolean;
+}) {
+  return (
+    <button
+      onClick={onClick}
+      title={book.title}
+      className={`group relative flex shrink-0 items-end outline-none transition duration-300 ${
+        dimmed ? "opacity-35 blur-[0.2px]" : "hover:-translate-y-2 hover:scale-[1.03]"
+      }`}
+    >
+      <div
+        className={`relative flex ${book.height} ${book.width} items-center justify-center rounded-t-md border ${book.border} ${book.spine} px-1 shadow-[2px_4px_10px_rgba(56,40,22,0.30)] transition duration-300 ${
+          dimmed
+            ? "scale-[0.98]"
+            : "group-hover:shadow-[5px_12px_20px_rgba(56,40,22,0.38)]"
+        }`}
+      >
+        <div className="absolute left-[3px] top-2 bottom-2 w-px bg-[#dbc791]/28" />
+        <div className="absolute right-[3px] top-2 bottom-2 w-px bg-[#24170f]/24" />
+
+        <div className="absolute left-1/2 top-[11%] -translate-x-1/2 text-[11px] text-[#ead8ae] opacity-95">
+          {book.symbol}
+        </div>
+
+        <div
+          className={`absolute left-2 right-2 top-[24%] h-[2px] rounded-full ${book.accent} opacity-75`}
+        />
+        <div
+          className={`absolute left-2 right-2 bottom-[22%] h-[2px] rounded-full ${book.accent} opacity-75`}
+        />
+
+        <span
+          className={`font-body rotate-180 text-center text-[13px] font-semibold tracking-[0.04em] [writing-mode:vertical-rl] ${book.text}`}
+        >
+          {book.title}
+        </span>
+      </div>
+    </button>
+  );
 }
 
 export default function Home() {
   const [filter, setFilter] = useState<Filter>("all");
   const [selectedBook, setSelectedBook] = useState<Book | null>(null);
-  const [openingBook, setOpeningBook] = useState<Book | null>(null);
-  const [isOpening, setIsOpening] = useState(false);
 
   const filteredBooks = useMemo(() => {
     if (filter === "all") return books;
     return books.filter((book) => book[filter]);
   }, [filter]);
 
-  const groupedBooks = useMemo(() => groupBooksBySection(filteredBooks), [filteredBooks]);
+  const shelf1Books = filteredBooks.filter((book) => book.shelf === 1);
+  const shelf2Books = filteredBooks.filter((book) => book.shelf === 2);
 
-  useEffect(() => {
-    if (!openingBook) return;
-
-    const openTimer = setTimeout(() => {
-      setSelectedBook(openingBook);
-      setOpeningBook(null);
-      setIsOpening(false);
-    }, 420);
-
-    return () => clearTimeout(openTimer);
-  }, [openingBook]);
-
-  function handleOpenBook(book: Book) {
-    setOpeningBook(book);
-    setIsOpening(true);
-  }
+  const groupedShelf1 = useMemo(() => groupBooksBySection(shelf1Books), [shelf1Books]);
+  const groupedShelf2 = useMemo(() => groupBooksBySection(shelf2Books), [shelf2Books]);
 
   return (
     <main className="min-h-screen px-4 py-5 md:px-8">
@@ -349,7 +388,7 @@ export default function Home() {
         </div>
 
         <div className="flex flex-1 flex-col">
-          <div className="flex h-[48vh] flex-col border-b border-[#b8a383] bg-[linear-gradient(to_bottom,#e4d6bf,#d7c5a6)] px-5 py-5 md:px-8 md:py-6">
+          <div className="flex h-[44vh] flex-col border-b border-[#b8a383] bg-[linear-gradient(to_bottom,#e4d6bf,#d7c5a6)] px-5 py-5 md:px-8 md:py-6">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 className="font-title text-3xl font-semibold tracking-[0.04em] text-[#2f2418]">
@@ -391,262 +430,236 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="flex flex-1 flex-col bg-[linear-gradient(to_bottom,#efe5d3,#e2d2b6)] px-5 py-5 md:px-8 md:py-6">
-            {!selectedBook && !isOpening ? (
-              <>
-                <div className="mb-4 flex flex-col items-center justify-between gap-4 md:flex-row">
-                  <div className="text-center md:text-left">
-                    <h2 className="font-title text-3xl font-semibold tracking-[0.04em] text-[#2f2418]">
-                      Bookshelf
-                    </h2>
-                    <p className="font-body mt-1 text-lg text-[#5b4a39]">
-                      Explore the biblical canon by tradition
-                    </p>
-                  </div>
+          <div className="relative flex flex-1 flex-col bg-[linear-gradient(to_bottom,#efe5d3,#e2d2b6)] px-5 py-5 md:px-8 md:py-6">
+            <div className="mb-4 flex flex-col items-center justify-between gap-4 md:flex-row">
+              <div className="text-center md:text-left">
+                <h2 className="font-title text-3xl font-semibold tracking-[0.04em] text-[#2f2418]">
+                  Bookshelf
+                </h2>
+                <p className="font-body mt-1 text-lg text-[#5b4a39]">
+                  Explore the biblical canon by tradition
+                </p>
+              </div>
 
-                  <div className="flex flex-wrap justify-center gap-2">
-                    {(["all", "protestant", "catholic", "orthodox"] as Filter[]).map((value) => {
-                      const label =
-                        value === "all"
-                          ? "All"
-                          : value === "protestant"
-                          ? "Protestant"
-                          : value === "catholic"
-                          ? "Roman Catholic"
-                          : "Eastern Orthodox";
+              <div className="flex flex-wrap justify-center gap-2">
+                {(["all", "protestant", "catholic", "orthodox"] as Filter[]).map(
+                  (value) => {
+                    const label =
+                      value === "all"
+                        ? "All"
+                        : value === "protestant"
+                        ? "Protestant"
+                        : value === "catholic"
+                        ? "Roman Catholic"
+                        : "Eastern Orthodox";
 
-                      return (
-                        <button
-                          key={value}
-                          onClick={() => setFilter(value)}
-                          className={`font-body rounded-full border px-4 py-2 text-base font-medium transition ${
-                            filter === value
-                              ? "border-[#4a3521] bg-[#4a3521] text-[#f7efe0]"
-                              : "border-[#b9a07b] bg-[#efe5d2] text-[#4c3928] hover:bg-[#e5d7bf]"
-                          }`}
-                        >
-                          {label}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
+                    return (
+                      <button
+                        key={value}
+                        onClick={() => setFilter(value)}
+                        className={`font-body rounded-full border px-4 py-2 text-base font-medium transition ${
+                          filter === value
+                            ? "border-[#4a3521] bg-[#4a3521] text-[#f7efe0]"
+                            : "border-[#b9a07b] bg-[#efe5d2] text-[#4c3928] hover:bg-[#e5d7bf]"
+                        }`}
+                      >
+                        {label}
+                      </button>
+                    );
+                  }
+                )}
+              </div>
+            </div>
 
-                <div className="rounded-[24px] border border-[#ac9674] bg-[#e4d8c3] p-4 shadow-[inset_0_2px_8px_rgba(76,57,40,0.10)]">
-                  <div className="overflow-x-auto rounded-t-2xl border border-[#8f7757] bg-[linear-gradient(to_bottom,#c8b79b,#b8a280)] p-5">
-                    <div className="flex items-end gap-0">
-                      {groupedBooks.map((group, groupIndex) => (
-                        <div
-                          key={group.section}
-                          className={`flex items-end gap-2 ${
-                            groupIndex > 0 ? "ml-8" : ""
-                          }`}
-                        >
-                          {group.books.map((book) => (
-                            <button
-                              key={book.title}
-                              onClick={() => handleOpenBook(book)}
-                              className="group relative flex shrink-0 items-end outline-none transition duration-300 hover:-translate-y-2 hover:scale-[1.03]"
-                              title={book.title}
-                            >
-                              <div
-                                className={`relative flex ${book.height} ${book.width} items-center justify-center rounded-t-md border ${book.border} ${book.spine} px-1 shadow-[2px_4px_10px_rgba(56,40,22,0.30)] transition duration-300 group-hover:shadow-[5px_12px_20px_rgba(56,40,22,0.38)]`}
-                              >
-                                <div className="absolute left-[3px] top-2 bottom-2 w-px bg-[#dbc791]/28" />
-                                <div className="absolute right-[3px] top-2 bottom-2 w-px bg-[#24170f]/24" />
-
-                                <div
-                                  className={`absolute left-1.5 right-1.5 top-[18%] h-[2px] rounded-full ${book.accent} opacity-75`}
-                                />
-                                <div
-                                  className={`absolute left-2 right-2 bottom-[30%] h-[2px] rounded-full ${book.accent} opacity-75`}
-                                />
-
-                                <div className="absolute left-1/2 top-[8%] -translate-x-1/2 text-[11px] text-[#ead8ae] opacity-95">
-                                  {book.symbol}
-                                </div>
-
-                                <span
-                                  className={`font-body rotate-180 text-center text-[13px] font-semibold tracking-[0.08em] [writing-mode:vertical-rl] ${book.text}`}
-                                >
-                                  {book.title}
-                                </span>
-                              </div>
-                            </button>
-                          ))}
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-2 px-2">
-                    {groupedBooks.map((group) => (
-                      <div key={group.section} className="flex items-center gap-2">
-                        <span className="text-xs text-[#6a563f]">✦</span>
-                        <span className="font-body text-base tracking-[0.04em] text-[#5b4a39]">
-                          {group.section}
-                        </span>
+            <div className="rounded-[24px] border border-[#ac9674] bg-[#e4d8c3] p-4 shadow-[inset_0_2px_8px_rgba(76,57,40,0.10)]">
+              <div className="space-y-7 overflow-x-auto rounded-t-2xl border border-[#8f7757] bg-[linear-gradient(to_bottom,#c8b79b,#b8a280)] p-5">
+                <div>
+                  <div className="flex items-end gap-0">
+                    {groupedShelf1.map((group, groupIndex) => (
+                      <div
+                        key={group.section}
+                        className={`flex items-end gap-2 ${
+                          groupIndex > 0 ? "ml-8" : ""
+                        }`}
+                      >
+                        {group.books.map((book) => (
+                          <OrnamentedSpine
+                            key={book.title}
+                            book={book}
+                            onClick={() => setSelectedBook(book)}
+                            dimmed={!!selectedBook && selectedBook.title !== book.title}
+                          />
+                        ))}
                       </div>
                     ))}
                   </div>
-
-                  <div className="mt-3 h-4 rounded-b-2xl bg-[linear-gradient(to_bottom,#6c4e31,#4f3823)] shadow-[inset_0_2px_4px_rgba(255,245,225,0.15)]" />
+                  <div className="mt-3 h-3 rounded-sm bg-[linear-gradient(to_bottom,#6a4b2f,#4d3723)] shadow-[inset_0_2px_4px_rgba(255,245,225,0.15)]" />
                 </div>
-              </>
-            ) : isOpening && openingBook ? (
-              <div className="relative flex flex-1 items-center justify-center overflow-hidden rounded-[28px] border border-[#9c8462] bg-[linear-gradient(to_bottom,#eadbbf,#dbc5a1)] p-6 shadow-[inset_0_3px_10px_rgba(76,57,40,0.10)]">
-                <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(255,246,228,0.35),transparent_55%)]" />
-                <div className="relative flex items-center justify-center">
-                  <div className="origin-bottom animate-[bookLift_420ms_ease-out_forwards]">
-                    <div
-                      className={`relative flex ${openingBook.height} ${openingBook.width} items-center justify-center rounded-md border ${openingBook.border} ${openingBook.spine} px-2 shadow-[0_18px_30px_rgba(56,40,22,0.35)]`}
-                    >
+
+                <div>
+                  <div className="flex items-end gap-0">
+                    {groupedShelf2.map((group, groupIndex) => (
                       <div
-                        className={`absolute left-2 right-2 top-[18%] h-[2px] rounded-full ${openingBook.accent} opacity-75`}
-                      />
-                      <div
-                        className={`absolute left-2 right-2 bottom-[30%] h-[2px] rounded-full ${openingBook.accent} opacity-75`}
-                      />
-                      <div className="absolute top-[8%] left-1/2 -translate-x-1/2 text-[#ead8ae]">
-                        {openingBook.symbol}
-                      </div>
-                      <span
-                        className={`font-body rotate-180 text-center text-lg font-semibold tracking-[0.08em] [writing-mode:vertical-rl] ${openingBook.text}`}
+                        key={group.section}
+                        className={`flex items-end gap-2 ${
+                          groupIndex > 0 ? "ml-8" : ""
+                        }`}
                       >
-                        {openingBook.title}
-                      </span>
-                    </div>
+                        {group.books.map((book) => (
+                          <OrnamentedSpine
+                            key={book.title}
+                            book={book}
+                            onClick={() => setSelectedBook(book)}
+                            dimmed={!!selectedBook && selectedBook.title !== book.title}
+                          />
+                        ))}
+                      </div>
+                    ))}
                   </div>
-                </div>
-
-                <style jsx>{`
-                  @keyframes bookLift {
-                    0% {
-                      transform: translateY(110px) scale(1) rotateX(0deg);
-                      opacity: 0.9;
-                    }
-                    55% {
-                      transform: translateY(0px) scale(1.15) rotateX(8deg);
-                      opacity: 1;
-                    }
-                    100% {
-                      transform: translateY(-6px) scale(1.22) rotateX(0deg);
-                      opacity: 1;
-                    }
-                  }
-                `}</style>
-              </div>
-            ) : selectedBook ? (
-              <div className="rounded-[28px] border border-[#9c8462] bg-[linear-gradient(to_bottom,#eadbbf,#dbc5a1)] p-4 shadow-[inset_0_3px_10px_rgba(76,57,40,0.10)] md:p-6">
-                <div className="mb-4 flex justify-end">
-                  <button
-                    onClick={() => setSelectedBook(null)}
-                    className="font-body rounded-full border border-[#8f7757] bg-[#efe5d2] px-4 py-2 text-base font-medium text-[#4c3928] transition hover:bg-[#e2d2b6]"
-                  >
-                    Back to Shelf
-                  </button>
-                </div>
-
-                <div className="relative grid gap-0 overflow-hidden rounded-[28px] border border-[#a58a65] bg-[linear-gradient(to_bottom,#f8f0df,#e9d7ba)] shadow-[0_10px_24px_rgba(64,46,27,0.14)] md:grid-cols-2">
-                  <div className="absolute inset-y-0 left-1/2 hidden w-[22px] -translate-x-1/2 bg-[linear-gradient(to_right,#b2946c,#8b6b49,#b2946c)] opacity-75 md:block" />
-                  <div className="absolute inset-y-5 left-1/2 hidden w-px -translate-x-1/2 bg-[#6f5234]/25 md:block" />
-
-                  <div className="relative border-b border-[#c9b28b] p-6 md:border-b-0 md:border-r md:border-[#ccb692] md:p-8">
-                    <div className="flex items-center gap-3 text-[#8a7558]">
-                      <div className="h-px w-16 bg-[#b79e76]" />
-                      <span className="text-sm">{selectedBook.symbol}</span>
-                      <div className="h-px w-16 bg-[#b79e76]" />
-                    </div>
-
-                    <h2 className="font-title mt-4 text-5xl font-semibold tracking-[0.08em] text-[#2d2015]">
-                      {selectedBook.title}
-                    </h2>
-
-                    <div className="mt-4 flex flex-wrap gap-2">
-                      {canonLabels(selectedBook).map((label) => (
-                        <span
-                          key={label}
-                          className="font-body rounded-full border border-[#b69c78] bg-[#efe3cd] px-3 py-1 text-sm text-[#4c3928]"
-                        >
-                          {label}
-                        </span>
-                      ))}
-                    </div>
-
-                    <div className="mt-8 space-y-5">
-                      <div>
-                        <p className="font-body text-xs uppercase tracking-[0.28em] text-[#7b664f]">
-                          Category
-                        </p>
-                        <p className="book-page-text font-body mt-2 text-xl leading-8 text-[#3f3021]">
-                          {selectedBook.category}
-                        </p>
-                      </div>
-
-                      <div>
-                        <p className="font-body text-xs uppercase tracking-[0.28em] text-[#7b664f]">
-                          Traditional Author
-                        </p>
-                        <p className="book-page-text font-body mt-2 text-xl leading-8 text-[#3f3021]">
-                          {selectedBook.traditionalAuthor}
-                        </p>
-                      </div>
-
-                      <div>
-                        <p className="font-body text-xs uppercase tracking-[0.28em] text-[#7b664f]">
-                          Date Written
-                        </p>
-                        <p className="book-page-text font-body mt-2 text-xl leading-8 text-[#3f3021]">
-                          {selectedBook.dateWritten}
-                        </p>
-                      </div>
-
-                      <div>
-                        <p className="font-body text-xs uppercase tracking-[0.28em] text-[#7b664f]">
-                          Place Written
-                        </p>
-                        <p className="book-page-text font-body mt-2 text-xl leading-8 text-[#3f3021]">
-                          {selectedBook.placeWritten}
-                        </p>
-                      </div>
-
-                      <div>
-                        <p className="font-body text-xs uppercase tracking-[0.28em] text-[#7b664f]">
-                          Audience
-                        </p>
-                        <p className="book-page-text font-body mt-2 text-xl leading-8 text-[#3f3021]">
-                          {selectedBook.audience}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="relative p-6 md:p-8">
-                    <div className="space-y-8">
-                      <PageSection title="Summary">
-                        <p>{selectedBook.summary}</p>
-                      </PageSection>
-
-                      <PageSection title="Historical Context">
-                        <p>{selectedBook.historicalContext}</p>
-                      </PageSection>
-
-                      <PageSection title="Key Doctrines">
-                        <TagList items={selectedBook.keyDoctrines} />
-                      </PageSection>
-
-                      <PageSection title="Key Themes">
-                        <TagList items={selectedBook.keyThemes} />
-                      </PageSection>
-
-                      <PageSection title="Major Figures">
-                        <TagList items={selectedBook.majorFigures} />
-                      </PageSection>
-                    </div>
-                  </div>
+                  <div className="mt-3 h-3 rounded-sm bg-[linear-gradient(to_bottom,#6a4b2f,#4d3723)] shadow-[inset_0_2px_4px_rgba(255,245,225,0.15)]" />
                 </div>
               </div>
-            ) : null}
+
+              <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-2 px-2">
+                {[...new Set(filteredBooks.map((book) => book.section))].map((section) => (
+                  <div key={section} className="flex items-center gap-2">
+                    <span className="text-xs text-[#6a563f]">✦</span>
+                    <span className="font-body text-base tracking-[0.04em] text-[#5b4a39]">
+                      {section}
+                    </span>
+                  </div>
+                ))}
+              </div>
+
+              <div className="mt-3 h-4 rounded-b-2xl bg-[linear-gradient(to_bottom,#6c4e31,#4f3823)] shadow-[inset_0_2px_4px_rgba(255,245,225,0.15)]" />
+            </div>
+
+            {selectedBook && (
+              <div className="pointer-events-none absolute inset-x-4 bottom-6 top-[7.25rem] z-20 flex items-end justify-center md:inset-x-8">
+                <div className="pointer-events-auto w-full max-w-6xl animate-[fadeInBook_260ms_ease-out] rounded-[28px] border border-[#9c8462] bg-[linear-gradient(to_bottom,#eadbbf,#dbc5a1)] p-4 shadow-[0_26px_50px_rgba(47,32,20,0.30)] md:p-6">
+                  <div className="mb-4 flex justify-end">
+                    <button
+                      onClick={() => setSelectedBook(null)}
+                      className="font-body rounded-full border border-[#8f7757] bg-[#efe5d2] px-4 py-2 text-base font-medium text-[#4c3928] transition hover:bg-[#e2d2b6]"
+                    >
+                      Close Book
+                    </button>
+                  </div>
+
+                  <div className="relative grid gap-0 overflow-hidden rounded-[28px] border border-[#a58a65] bg-[linear-gradient(to_bottom,#f8f0df,#e9d7ba)] shadow-[0_10px_24px_rgba(64,46,27,0.14)] md:grid-cols-2">
+                    <div className="absolute inset-y-0 left-1/2 hidden w-[22px] -translate-x-1/2 bg-[linear-gradient(to_right,#b2946c,#8b6b49,#b2946c)] opacity-75 md:block" />
+                    <div className="absolute inset-y-5 left-1/2 hidden w-px -translate-x-1/2 bg-[#6f5234]/25 md:block" />
+
+                    <div className="relative border-b border-[#c9b28b] p-6 md:border-b-0 md:border-r md:border-[#ccb692] md:p-8">
+                      <div className="flex items-center gap-3 text-[#8a7558]">
+                        <div className="h-px w-16 bg-[#b79e76]" />
+                        <span className="text-sm">{selectedBook.symbol}</span>
+                        <div className="h-px w-16 bg-[#b79e76]" />
+                      </div>
+
+                      <h2 className="font-title mt-4 text-5xl font-semibold tracking-[0.08em] text-[#2d2015]">
+                        {selectedBook.title}
+                      </h2>
+
+                      <div className="mt-4 flex flex-wrap gap-2">
+                        {canonLabels(selectedBook).map((label) => (
+                          <span
+                            key={label}
+                            className="font-body rounded-full border border-[#b69c78] bg-[#efe3cd] px-3 py-1 text-sm text-[#4c3928]"
+                          >
+                            {label}
+                          </span>
+                        ))}
+                      </div>
+
+                      <div className="mt-8 space-y-5">
+                        <div>
+                          <p className="font-body text-xs uppercase tracking-[0.28em] text-[#7b664f]">
+                            Category
+                          </p>
+                          <p className="book-page-text font-body mt-2 text-xl leading-8 text-[#3f3021]">
+                            {selectedBook.category}
+                          </p>
+                        </div>
+
+                        <div>
+                          <p className="font-body text-xs uppercase tracking-[0.28em] text-[#7b664f]">
+                            Traditional Author
+                          </p>
+                          <p className="book-page-text font-body mt-2 text-xl leading-8 text-[#3f3021]">
+                            {selectedBook.traditionalAuthor}
+                          </p>
+                        </div>
+
+                        <div>
+                          <p className="font-body text-xs uppercase tracking-[0.28em] text-[#7b664f]">
+                            Date Written
+                          </p>
+                          <p className="book-page-text font-body mt-2 text-xl leading-8 text-[#3f3021]">
+                            {selectedBook.dateWritten}
+                          </p>
+                        </div>
+
+                        <div>
+                          <p className="font-body text-xs uppercase tracking-[0.28em] text-[#7b664f]">
+                            Place Written
+                          </p>
+                          <p className="book-page-text font-body mt-2 text-xl leading-8 text-[#3f3021]">
+                            {selectedBook.placeWritten}
+                          </p>
+                        </div>
+
+                        <div>
+                          <p className="font-body text-xs uppercase tracking-[0.28em] text-[#7b664f]">
+                            Audience
+                          </p>
+                          <p className="book-page-text font-body mt-2 text-xl leading-8 text-[#3f3021]">
+                            {selectedBook.audience}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="relative p-6 md:p-8">
+                      <div className="space-y-8">
+                        <PageSection title="Summary">
+                          <p>{selectedBook.summary}</p>
+                        </PageSection>
+
+                        <PageSection title="Historical Context">
+                          <p>{selectedBook.historicalContext}</p>
+                        </PageSection>
+
+                        <PageSection title="Key Doctrines">
+                          <TagList items={selectedBook.keyDoctrines} />
+                        </PageSection>
+
+                        <PageSection title="Key Themes">
+                          <TagList items={selectedBook.keyThemes} />
+                        </PageSection>
+
+                        <PageSection title="Major Figures">
+                          <TagList items={selectedBook.majorFigures} />
+                        </PageSection>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            <style jsx>{`
+              @keyframes fadeInBook {
+                0% {
+                  opacity: 0;
+                  transform: translateY(24px) scale(0.96);
+                }
+                100% {
+                  opacity: 1;
+                  transform: translateY(0) scale(1);
+                }
+              }
+            `}</style>
           </div>
         </div>
       </section>
