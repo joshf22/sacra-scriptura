@@ -662,6 +662,11 @@ export default function Home() {
             `}</style>
           </div>
         </div>
+              <div className="border-t border-[#b8a383] bg-[linear-gradient(to_bottom,#e3d4bb,#d8c6a7)] px-6 py-3 text-center">
+          <p className="font-body text-base tracking-[0.03em] text-[#5e4a38]">
+            © Joshua Fischer 2026
+          </p>
+        </div>
       </section>
     </main>
   );
